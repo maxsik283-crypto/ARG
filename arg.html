@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ARG // ДОСТУП ЗАКРЫТ</title>
+<meta name="claude:search" content="Страница для ARG (игры в альтернативной реальности): терминал в стиле старого компьютера, который просит ключ доступа. Игрок вводит ключ, расшифрованный из загадки, и получает секретное сообщение. Похоже на хоррор-терминал и квест-головоломку.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050805;--fg:#4dff7a;--dim:#1f7a37;--err:#ff4d4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Courier New",monospace;min-height:100%}
+body{padding:24px 16px;display:flex;justify-content:center}
+main{width:100%;max-width:640px}
+h1{font-size:1.2rem;letter-spacing:.2em;margin:0 0 4px;animation:fl 4s infinite}
+.sub{color:var(--dim);margin-bottom:24px;font-size:.85rem}
+.clue{border:1px dashed var(--dim);padding:14px;margin:18px 0;word-break:break-word}
+.clue b{display:block;font-size:1.3rem;letter-spacing:.15em;margin-top:8px}
+input{width:100%;box-sizing:border-box;background:#000;color:var(--fg);border:1px solid var(--fg);padding:12px;font:inherit;font-size:1.05rem;text-transform:uppercase;outline:none}
+button{margin-top:10px;background:var(--fg);color:#000;border:0;padding:12px 18px;font:inherit;font-weight:bold;cursor:pointer}
+#msg{min-height:1.4em;margin-top:10px;color:var(--err)}
+#secret{display:none;margin-top:24px;border:1px solid var(--fg);padding:16px;line-height:1.6;white-space:pre-wrap}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fl{0%,92%,100%{opacity:1}94%{opacity:.3}96%{opacity:.8}}
+</style>
+</head>
+<body>
+<main>
+<h1>&gt; ДОСТУП ЗАКРЫТ</h1>
+<div class="sub">Система требует ключ. Обнаружен перехваченный сигнал.</div>
+<div class="clue">ПЕРЕХВАТ (сдвиг неизвестен, но он меньше десяти):<b>ZPNUHS-0417-VIZJBYH</b></div>
+<input id="k" placeholder="ВВЕДИТЕ КЛЮЧ" autocomplete="off" spellcheck="false">
+<button id="b">ВОЙТИ</button>
+<div id="msg"></div>
+<div id="secret"></div>
+</main>
+<script>
+const HASH="654fef2290861b1d8ca4dfc94477df74e3dce2c2fadf198e96ddab9721076167";
+const SECRET=`[ДОСТУП РАЗРЕШЁН]
+
+Ты нашёл первую дверь.
+
+Они наблюдают с 17 апреля.
+Следующий ключ спрятан там, где ты ещё не искал.
+
+— ОБСКУРА`;
+async function sha(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const k=document.getElementById("k"),m=document.getElementById("msg"),s=document.getElementById("secret");
+async function go(){
+  const v=k.value.trim().toUpperCase();
+  let ok=false;
+  try{ok=(await sha(v))===HASH}catch(e){m.textContent="Нужен https-адрес для проверки.";return}
+  if(ok){m.textContent="";s.style.display="block";s.textContent=SECRET;k.disabled=true;document.querySelector("h1").textContent="> ДОСТУП ОТКРЫТ"}
+  else{m.textContent="КЛЮЧ НЕВЕРЕН";k.classList.remove("shake");void k.offsetWidth;k.classList.add("shake")}
+}
+document.getElementById("b").onclick=go;
+k.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+</script>
+</body>
+</html>
