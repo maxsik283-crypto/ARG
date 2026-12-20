@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>IT WEB — внутренняя система</title>
+<meta name="claude:search" content="ARG-страница про вымышленную IT-компанию IT Web. Сначала экран входа с ключом, потом рабочий стол старого компьютера: папка с документами, где часть файлов открывается, а часть заморожена, и неработающие камеры наблюдения. Похоже на хоррор-терминал и квест.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050805;--fg:#4dff7a;--dim:#1f7a37;--err:#ff4d4d;--ice:#7fd4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Courier New",monospace;min-height:100%}
+button{font:inherit;cursor:pointer}
+#login{padding:24px 16px;max-width:640px;margin:0 auto}
+h1{font-size:1.2rem;letter-spacing:.2em;margin:0 0 4px;animation:fl 4s infinite}
+.sub{color:var(--dim);margin-bottom:20px;font-size:.85rem}
+.clue{border:1px dashed var(--dim);padding:14px;margin:18px 0;word-break:break-word}
+.clue b{display:block;font-size:1.3rem;letter-spacing:.15em;margin-top:8px}
+input{width:100%;background:#000;color:var(--fg);border:1px solid var(--fg);padding:12px;font:inherit;font-size:1.05rem;text-transform:uppercase;outline:none}
+.btn{margin-top:10px;background:var(--fg);color:#000;border:0;padding:12px 18px;font-weight:bold}
+#msg{min-height:1.4em;margin-top:10px;color:var(--err)}
+.shake{animation:sh .3s}
+#desk{display:none;min-height:100vh;padding:14px;position:relative}
+.bar{display:flex;justify-content:space-between;border-bottom:1px solid var(--dim);padding-bottom:8px;font-size:.8rem;color:var(--dim)}
+.icons{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap}
+.ic{background:none;border:0;color:var(--fg);text-align:center;width:90px}
+.ic i{display:block;font-style:normal;font-size:2.6rem}
+.ic span{font-size:.8rem}
+.win{display:none;position:absolute;left:8px;right:8px;top:130px;max-width:620px;margin:0 auto;background:#020a04;border:1px solid var(--fg);box-shadow:0 0 18px #0f0a;z-index:5}
+.win header{display:flex;justify-content:space-between;align-items:center;background:var(--dim);color:#000;padding:6px 10px;font-weight:bold}
+.win header button{background:#000;color:var(--fg);border:0;padding:2px 9px}
+.body{padding:12px;max-height:60vh;overflow:auto}
+.f{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid #0d3a1a;color:var(--fg);padding:10px 4px;text-align:left}
+.f.fz{color:var(--ice)}
+.f small{color:var(--dim)}
+.doc{white-space:pre-wrap;line-height:1.55;border:1px solid var(--dim);padding:12px;margin-top:10px}
+.doc.fz{border-color:var(--ice);color:var(--ice)}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cam{position:relative;border:1px solid var(--dim)}
+.cam canvas{width:100%;display:block;opacity:.55}
+.cam div{position:absolute;left:5px;top:4px;font-size:.7rem;background:#000a;padding:1px 4px}
+.cam em{position:absolute;inset:auto 5px 4px auto;font-size:.65rem;color:var(--err);font-style:normal;background:#000a;padding:1px 4px}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fl{0%,92%,100%{opacity:1}94%{opacity:.3}96%{opacity:.8}}
+</style>
+</head>
+<body>
+<div id="login">
+<h1>&gt; IT WEB // ДОСТУП ЗАКРЫТ</h1>
+<div class="sub">Рабочая станция заблокирована. Обнаружен перехваченный сигнал.</div>
+<div class="clue">ПЕРЕХВАТ (сдвиг неизвестен, но он меньше десяти):<b>ZPNUHS-0417-VIZJBYH</b></div>
+<input id="k" placeholder="ВВЕДИТЕ КЛЮЧ" autocomplete="off" spellcheck="false">
+<button class="btn" id="b">ВОЙТИ</button>
+<div id="msg"></div>
+</div>
+
+<div id="desk">
+<div class="bar"><span>IT WEB CORP // WORKSTATION-07</span><span id="clock">17.04 03:12</span></div>
+<div class="icons">
+<button class="ic" data-w="docs"><i>📁</i><span>Документы</span></button>
+<button class="ic" data-w="cams"><i>📹</i><span>Камеры</span></button>
+</div>
+
+<div class="win" id="docs"><header>Документы <button data-x>X</button></header>
+<div class="body"><div id="list"></div><div id="view"></div></div></div>
+
+<div class="win" id="cams"><header>Камеры наблюдения <button data-x>X</button></header>
+<div class="body"><div class="cams" id="grid"></div>
+<div class="doc" style="margin-top:10px">Система видеонаблюдения не отвечает с 17.04 03:12. Последняя запись сервера: ошибка 0417.</div></div></div>
+</div>
+
+<script>
+const HASH="654fef2290861b1d8ca4dfc94477df74e3dce2c2fadf198e96ddab9721076167";
+const FILES=[
+{n:"readme.txt",t:"Открыт",o:1,c:`Добро пожаловать в IT Web.
+
+Эта рабочая станция принадлежит отделу безопасности.
+Если вы это читаете, значит, кто-то оставил её включённой.
+
+Не пытайтесь запускать камеры. Они не работают.
+Они не работают уже давно.
+
+— Администратор`},
+{n:"сотрудники.txt",t:"Открыт",o:1,c:`СПИСОК СОТРУДНИКОВ IT WEB
+
+1. А. Громов — директор
+2. М. Седова — безопасность
+3. Д. Крылов — разработка
+4. [УДАЛЕНО] — сервер
+5. [УДАЛЕНО] — сервер
+6. Е. Орлова — аналитик
+
+Примечание: двое с серверного этажа не вышли на работу после 17 апреля.`},
+{n:"письмо_17_апреля.eml",t:"Открыт",o:1,c:`От: M. Седова
+Кому: Все отделы
+Тема: СРОЧНО
+
+Сегодня в 03:12 камеры на серверном этаже показали человека, которого нет в списках.
+Потом сигнал пропал.
+
+Я не знаю, кто это. Но он знал код от двери.
+Не заходите на серверный этаж. Папки с проектом заморожены до выяснения.`},
+{n:"проект_ОБСКУРА.doc",t:"ЗАМОРОЖЕН",o:0,c:`ФАЙЛ ЗАМОРОЖЕН
+
+Доступ: уровень 4
+Заморозил: Администратор
+Причина: [ДАННЫЕ УДАЛЕНЫ]`},
+{n:"записи_камер_архив",t:"ЗАМОРОЖЕН",o:0,c:`ФАЙЛ ЗАМОРОЖЕН
+
+Содержимое недоступно.
+Последняя запись: 17.04 03:12`},
+{n:"резервная_копия.zip",t:"ЗАМОРОЖЕН",o:0,c:`ФАЙЛ ЗАМОРОЖЕН
+
+Архив повреждён. Восстановление запрещено.`},
+{n:"пароли.xlsx",t:"ЗАМОРОЖЕН",o:0,c:`ФАЙЛ ЗАМОРОЖЕН
+
+Доступ запрещён. Эта попытка записана.`}
+];
+async function sha(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const k=document.getElementById("k"),m=document.getElementById("msg");
+async function go(){
+  const v=k.value.trim().toUpperCase();
+  let ok=false;
+  try{ok=(await sha(v))===HASH}catch(e){m.textContent="Нужен https-адрес для проверки.";return}
+  if(ok){document.getElementById("login").style.display="none";document.getElementById("desk").style.display="block";start()}
+  else{m.textContent="КЛЮЧ НЕВЕРЕН";k.classList.remove("shake");void k.offsetWidth;k.classList.add("shake")}
+}
+document.getElementById("b").onclick=go;
+k.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+
+function start(){
+  const list=document.getElementById("list"),view=document.getElementById("view");
+  FILES.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="f"+(f.o?"":" fz");
+    b.innerHTML=`<span>${f.o?"📄":"🔒"} ${f.n}</span><small>${f.t}</small>`;
+    b.onclick=()=>{view.innerHTML="";const d=document.createElement("div");d.className="doc"+(f.o?"":" fz");d.textContent=f.c;view.appendChild(d)};
+    list.appendChild(b);
+  });
+  document.querySelectorAll(".ic").forEach(b=>b.onclick=()=>{document.querySelectorAll(".win").forEach(w=>w.style.display="none");document.getElementById(b.dataset.w).style.display="block"});
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest(".win").style.display="none");
+  const grid=document.getElementById("grid"),st=["ОФЛАЙН","НЕТ СИГНАЛА","ОШИБКА 0417","ОФЛАЙН"],cv=[];
+  st.forEach((s,i)=>{
+    const d=document.createElement("div");d.className="cam";
+    d.innerHTML=`<canvas width="120" height="90"></canvas><div>CAM 0${i+1}</div><em>${s}</em>`;
+    grid.appendChild(d);cv.push(d.querySelector("canvas"));
+  });
+  setInterval(()=>{
+    if(document.getElementById("cams").style.display!=="block")return;
+    cv.forEach(c=>{const x=c.getContext("2d"),im=x.createImageData(120,90);
+      for(let i=0;i<im.data.length;i+=4){const v=Math.random()*90;im.data[i]=v*.3;im.data[i+1]=v;im.data[i+2]=v*.4;im.data[i+3]=255}
+      x.putImageData(im,0,0)});
+  },110);
+}
+</script>
+</body>
+</html>
