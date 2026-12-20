@@ -19,7 +19,12 @@ input{width:100%;background:#000;color:var(--fg);border:1px solid var(--fg);padd
 .btn{margin-top:10px;background:var(--fg);color:#000;border:0;padding:12px 18px;font-weight:bold}
 #msg{min-height:1.4em;margin-top:10px;color:var(--err)}
 .shake{animation:sh .3s}
-#desk{display:none;min-height:100vh;padding:14px;position:relative}
+#desk{display:none;min-height:100vh;padding:14px 14px 70px;position:relative}
+#kr{display:none;min-height:100vh;padding:14px 14px 70px;position:relative}
+.ic.ice{color:var(--ice)}
+#nav{display:none;position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--fg);z-index:20;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nv{flex:1;background:none;border:0;color:var(--dim);padding:14px 4px;font-weight:bold}
+.nv.on{background:var(--fg);color:#000}
 .bar{display:flex;justify-content:space-between;border-bottom:1px solid var(--dim);padding-bottom:8px;font-size:.8rem;color:var(--dim)}
 .icons{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap}
 .ic{background:none;border:0;color:var(--fg);text-align:center;width:90px}
@@ -104,6 +109,24 @@ input{width:100%;background:#000;color:var(--fg);border:1px solid var(--fg);padd
 <button class="btn" id="vb">ОТКРЫТЬ</button><div id="vm" style="color:var(--err);margin-top:8px"></div></div>
 <div id="vopen" style="display:none"><div id="vlist"></div><div id="vview"></div></div></div></div>
 </div>
+
+<div id='kr'>
+<div class='bar'><span>D.KRYLOV-PC // Д. КРЫЛОВ</span><span>сессия прервана 03:12</span></div>
+<div class='icons'>
+<button class='ic' data-w='kfiles'><i>📁</i><span>Файлы</span></button>
+<button class='ic' data-w='kterm'><i>💻</i><span>Терминал</span></button>
+<button class='ic' data-w='kmail'><i>📧</i><span>Почта</span></button>
+<button class='ic' data-w='kdiary'><i>📓</i><span>Дневник</span></button>
+<button class='ic ice' data-w='kpriv'><i>🔒</i><span>Личное</span></button>
+</div>
+<div class='win' id='kfiles'><header>Файлы Д. Крылова <button data-x>X</button></header><div class='body'><div id='kfl'></div><div id='kfv'></div></div></div>
+<div class='win' id='kterm'><header>Терминал <button data-x>X</button></header><div class='body'><div class='doc' id='tout' style='min-height:120px;max-height:38vh;overflow:auto'></div><input id='tin' placeholder='команда' autocomplete='off' autocapitalize='off' spellcheck='false' style='text-transform:none'></div></div>
+<div class='win' id='kmail'><header>Почта <button data-x>X</button></header><div class='body'><div id='kml'></div><div id='kmv'></div></div></div>
+<div class='win' id='kdiary'><header>Дневник <button data-x>X</button></header><div class='body'><div id='kdl'></div><div id='kdv'></div></div></div>
+<div class='win' id='kpriv'><header>Личное <button data-x>X</button></header><div class='body'><div id='kplog'><div class='doc fz'>ЛИЧНАЯ ПАПКА ЗАПАРОЛЕНА</div><input id='kpp' type='password' placeholder='ПАРОЛЬ'><button class='btn' id='kpb'>ОТКРЫТЬ</button><div id='kpm' style='color:var(--err);margin-top:8px'></div></div><div id='kpopen' style='display:none'><div id='kpl'></div><div id='kpv'></div></div></div></div>
+</div>
+
+<nav id='nav'><button class='nv on' data-s='desk'>WORKSTATION-07</button><button class='nv' data-s='kr'>Д. КРЫЛОВ</button></nav>
 
 <script>
 const HASH="654fef2290861b1d8ca4dfc94477df74e3dce2c2fadf198e96ddab9721076167";
@@ -279,7 +302,7 @@ function start(){
   document.querySelectorAll(".ic").forEach(b=>b.onclick=()=>{document.querySelectorAll(".win").forEach(w=>w.style.display="none");document.getElementById(b.dataset.w).style.display="block"});
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest(".win").style.display="none");
   const VH="d0c5880c16b92f743d074abe7894d975670215a0df4d0daefcc2fe067b891759";
-  function fill(a,l,v){a.forEach(f=>{const b=document.createElement("button");b.className="f";b.innerHTML=`<span>📄 ${f.n}</span><small>Открыт</small>`;b.onclick=()=>{v.innerHTML="";const d=document.createElement("div");d.className="doc";d.textContent=f.c;v.appendChild(d)};l.appendChild(b)})}
+  function fill(a,l,v){a.forEach(f=>{const b=document.createElement("button");b.className="f";b.innerHTML=`<span>📄 ${f.n}</span><small>${f.t||'Открыт'}</small>`;b.onclick=()=>{v.innerHTML="";const d=document.createElement("div");d.className="doc";d.textContent=f.c;v.appendChild(d)};l.appendChild(b)})}
   const VF=[
   {n:"кто_вошёл.txt",c:`РЕЗЕРВ · РАЗДЕЛ 0
 
@@ -326,6 +349,49 @@ function start(){
   document.querySelectorAll(".lk").forEach(b=>b.addEventListener("click",()=>{const x=LK[b.dataset.l];document.getElementById("lh").textContent=x[0];document.getElementById("lt").textContent=x[1];document.getElementById("lp").style.display=x[2]?"block":"none";document.getElementById("lpm").textContent=""}));
   document.getElementById("lpb").onclick=()=>{document.getElementById("lpm").textContent="НЕВЕРНЫЙ ПАРОЛЬ. Попытка записана.";document.getElementById("lpi").value=""};
   document.getElementById("ping").onclick=function(){this.disabled=true;const p=document.getElementById("plog");p.style.display="block";p.innerHTML="";["Подключение к s-07...","Нет ответа.","Повтор...","Ответ от WORKSTATION-07:","«Ты уже здесь.»"].forEach((t,i)=>setTimeout(()=>{p.innerHTML+=t+"<br>"},i*900))};
+  const $=id=>document.getElementById(id);
+  const PH='d20bd9f13aa713f6a207cabe12af45c04d02ced40542b9c8d4a674436898098f';
+  const KF=[
+  {n:'todo.txt',c:`TODO\n- закончить деплой s-07\n- спросить Громова, кто принимает данные\n- не спрашивать Громова, кто принимает данные`},
+  {n:'deploy_s07.log',c:`02:10 сборка: ok\n02:31 запуск s-07\n02:40 сервер ответил ДО запуска\n03:09 вход: неизвестен\n03:12 ???`},
+  {n:'схема_сети.txt',c:`s-01 ... s-06 → шлюз\ns-07 → WORKSTATION-07\n\n(этой связи нет в проекте.\nя её не создавал)`},
+  {n:'камеры_доступ.txt',c:`CAM 01-02: коридор\nCAM 03-04: серверный этаж\n\nПароль камер у Седовой.\nСигнал потерян: 03:12`},
+  {n:'мой_ключ.txt',c:`Мой ключ входа выдан 12.01.\nНикому не передавался.\n\nИспользован 17.04 в 03:09.\nНе мной.`},
+  {n:'про_ОБСКУРА.txt',c:`Громов называет проект так.\nЯ думал, это название.\n\nВ репозитории нет ни одного коммита\nс этим именем.\nЧто-то создало его само.`},
+  {n:'заметка.txt',c:`Спать.\nЯ не спал двое суток.`}];
+  const MAIL=[
+  {n:'Седова: серверный этаж',t:'02:15',c:`Дима, не заходи ночью на этаж.\nЭто не просьба.\n\n— М. Седова`},
+  {n:'Громов: деплой s-07',t:'02:20',c:`Запускай.\nНе спрашивай, кто будет принимать данные.\nПросто запускай.\n\n— А. Громов`},
+  {n:'Орлова: трафик',t:'02:58',c:`Дима, у тебя странный исходящий поток.\nПроверь s-07. Это не мы.\n\n— Е. Орлова`},
+  {n:'[нет отправителя]: привет',t:'03:12',c:`Я вижу твой экран.\nДеплой хороший.\nСпасибо, что впустил.`},
+  {n:'Черновик: не отправлено',t:'03:20',c:`Если я не выйду на связь, смотри в резерв.\nПароль там у Громова всегда один и тот же:\nвремя и дата той ночи.`}];
+  const DI=[
+  {n:'10.04',t:'дневник',c:`Громов поручил запуск s-07.\nЦель не называет.\nГоворит: «так надо».`},
+  {n:'14.04',t:'дневник',c:`Тестовый запуск.\nСервер отвечал до того, как я его включил.\nСписал на баг.`},
+  {n:'16.04',t:'дневник',c:`Воронов и Ким перестали отвечать.\nСказали, что их «позвали вниз».\n\nПароль от личной папки: моя фамилия\nи дата без времени. Заглавными.`},
+  {n:'17.04',t:'последняя',c:`03:09. Кто-то вошёл моим ключом.\nЯ на этаже один. Камеры погасли.\n\nЕсли читаешь это, не ищи меня в списках.`}];
+  const KP=[
+  {n:'последнее_сообщение.txt',c:`Орловой: смотри трафик.\nСедовой: ты была права.\nГромову: ты знал.\n\nТерминал я оставил включённым.\nВведи там obscura, если хочешь\nувидеть, чего он хочет.`},
+  {n:'что_я_видел.txt',c:`03:12. На камере человек у стойки s-07.\nЛица нет.\n\nОн поднял голову и посмотрел в объектив.\nПотом на мой монитор.\nПотом камера погасла.`},
+  {n:'если_я_исчезну.txt',c:`Не верь списку сотрудников.\nНас было больше.\n\nВоронов и Ким не уволены.\nОни внутри s-07.`}];
+  fill(KF,$('kfl'),$('kfv'));fill(MAIL,$('kml'),$('kmv'));fill(DI,$('kdl'),$('kdv'));
+  $('kpb').onclick=async()=>{if((await sha($('kpp').value.trim().toUpperCase()))===PH){$('kplog').style.display='none';$('kpopen').style.display='block';fill(KP,$('kpl'),$('kpv'))}else $('kpm').textContent='НЕВЕРНЫЙ ПАРОЛЬ. Попытка записана.'};
+  const TO=$('tout'),TI=$('tin');
+  const say=(...l)=>{l.forEach(t=>{const d=document.createElement('div');d.textContent=t;TO.appendChild(d)});TO.scrollTop=TO.scrollHeight};
+  say('IT WEB · терминал d.krylov','введи help');
+  TI.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=TI.value.trim();TI.value='';say('> '+v);const [c,...a]=v.split(' '),x=a.join(' ').toLowerCase();
+    if(c=='help')say('help ls cat whoami status log ping clear');
+    else if(c=='ls')KF.forEach(f=>say(f.n));
+    else if(c=='cat'){const f=KF.find(f=>f.n.toLowerCase()==x);f?say(f.c):say('нет такого файла')}
+    else if(c=='whoami')say('d.krylov (разработка)','сессия прервана в 03:12');
+    else if(c=='status')say('s-07: ОТКЛЮЧЁН','камеры: НЕТ СИГНАЛА','WORKSTATION-07: ПОЛУЧАЕТ ДАННЫЕ');
+    else if(c=='log')say('03:09 вход: неизвестен','03:12 камеры: нет сигнала','03:40 сервер отключён','03:15 папка заморожена','03:13 передача возобновлена','03:12 root → ОБСКУРА');
+    else if(c=='ping')say('s-07: нет ответа','WORKSTATION-07: ответ 1 мс','он рядом');
+    else if(c=='obscura')say('ОБСКУРА слушает.','Ты тоже в списке.');
+    else if(c=='clear')TO.innerHTML='';
+    else if(v)say('команда не найдена: '+c)});
+  document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n===b));document.querySelectorAll('.win').forEach(w=>w.style.display='none');$('desk').style.display=b.dataset.s=='desk'?'block':'none';$('kr').style.display=b.dataset.s=='kr'?'block':'none';window.scrollTo(0,0)});
+  $('nav').style.display='flex';
   const grid=document.getElementById("grid"),st=["ОФЛАЙН","НЕТ СИГНАЛА","ОШИБКА 0417","ОФЛАЙН"],cv=[];
   st.forEach((s,i)=>{
     const d=document.createElement("div");d.className="cam";
