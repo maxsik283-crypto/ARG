@@ -34,6 +34,20 @@ html,body{text-shadow:0 0 6px rgba(77,255,122,.35)}
 .bar{letter-spacing:.08em}
 #nav{backdrop-filter:blur(4px);background:#000d}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
+.ov{position:fixed;inset:0;background:#000;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px;text-align:center}
+.pb{width:80%;max-width:360px;height:10px;border:1px solid var(--fg);margin-top:16px}
+.pb i{display:block;height:100%;width:0;background:var(--fg);box-shadow:0 0 10px var(--fg)}
+#sc{width:100%;max-width:380px;border:1px solid var(--fg);padding:16px;background:#020a04}
+.rb{border:1px solid var(--fg);padding:14px;margin-top:14px;cursor:pointer;font-size:1.1rem;text-align:left}
+#sg{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tl{background:#0a1f10;border:1px solid var(--dim);color:var(--fg);font-size:2rem;padding:14px 0;border-radius:6px}
+.tl.on{border-color:var(--fg);background:#0f3a1a;box-shadow:inset 0 0 12px var(--fg)}
+.glt{animation:glt .2s steps(2)}
+@keyframes glt{0%{transform:translateX(-5px) skewX(-2deg);filter:hue-rotate(40deg)}50%{transform:translateX(6px)}100%{transform:none}}
+.shk{animation:shk .45s}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+@keyframes bl{50%{opacity:.2}}
+.bar{padding-right:40px}
 #ob{text-shadow:0 0 6px rgba(255,77,77,.4)}
 #ob{display:none;min-height:100vh;padding:14px 14px 70px;position:relative;color:#ff7a7a}
 #ob .bar{border-color:#7a1f1f;color:#ff4d4d}
@@ -155,9 +169,40 @@ html,body{text-shadow:0 0 6px rgba(77,255,122,.35)}
 
 <div id='kc' style='display:none;position:fixed;left:8px;right:8px;bottom:58px;z-index:25;max-width:520px;margin:0 auto;border:1px solid var(--ice);background:#020a10;color:var(--ice)'><div id='kch' style='padding:6px 10px;background:#0a2a3a;font-weight:bold;cursor:pointer'>Д. КРЫЛОВ // СВЯЗЬ ▾</div><div id='kcb' style='max-height:30vh;overflow:auto;padding:8px 10px'></div></div>
 <div id='tr' style='display:none;position:fixed;inset:0;z-index:50;background:#000;padding:24px 16px;overflow:auto'><div id='trt' style='max-width:560px;margin:0 auto;line-height:1.8'></div><button class='btn' id='trb' style='display:none;margin:24px auto'>НАЧАТЬ ЗАНОВО</button></div>
+<div id='boot' class='ov' style='display:flex;z-index:95'><div id='bhint' style='animation:bl 1.2s infinite;letter-spacing:.15em'>[ НАЖМИ, ЧТОБЫ ВКЛЮЧИТЬ КОМПЬЮТЕР ]</div><div id='bt' style='white-space:pre-wrap;text-align:left;margin-top:12px;min-height:8em'></div><div class='pb' id='bpb' style='display:none'><i id='bb'></i></div></div>
+<div id='sec' class='ov'><div id='sc'></div></div>
+<div id='load' class='ov'><div id='lt2' style='letter-spacing:.12em'></div><div class='pb'><i id='lb'></i></div></div>
+<button id='mu' style='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;z-index:97;background:#000a;color:var(--fg);border:1px solid var(--dim);padding:4px 8px'>🔊</button>
 <nav id='nav'><button class='nv on' data-s='desk'>WORKSTATION-07</button><button class='nv' data-s='kr'>Д. КРЫЛОВ</button><button class='nv' data-s='ob' id='nvo' style='color:#666'>🔒 0/3</button></nav>
 
 <script>
+const AM={m:0};let AC=null,DG=null;
+function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,sl){const a=au();if(!a||AM.m)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+const S={click:()=>tone(900,.04,'square',.03),key:()=>tone(1300+Math.random()*400,.025,'square',.02),open:()=>tone(300,.14,'triangle',.06,700),ok:()=>{tone(600,.1,'sine',.07);setTimeout(()=>tone(900,.18,'sine',.07),100)},err:()=>tone(130,.4,'sawtooth',.09,55),msg:()=>{tone(700,.08,'sine',.06);setTimeout(()=>tone(520,.14,'sine',.06),110)},scare:()=>{tone(90,1,'sawtooth',.14,35);tone(1500,.5,'square',.05,180)}};
+function chime(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.7,'sine',.08),i*350))}
+function startDrone(){const a=au();if(!a||DG)return;DG=a.createGain();DG.gain.value=AM.m?0:.035;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=220;[48,48.7,96.3].forEach(fr=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start()});f.connect(DG);DG.connect(a.destination)}
+function anim(el,ms){el.style.transition='none';el.style.width='0';setTimeout(()=>{el.style.transition='width '+ms+'ms linear';el.style.width='100%'},30)}
+function load(t,cb,ms){ms=ms||2600;const L=document.getElementById('load');L.style.display='flex';document.getElementById('lt2').textContent=t;anim(document.getElementById('lb'),ms);const iv=setInterval(()=>tone(300+Math.random()*500,.03,'square',.02),180);setTimeout(()=>{clearInterval(iv);L.style.display='none';S.ok();if(cb)cb()},ms+200)}
+function shake(){document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),450)}
+function typeIn(d,t){let i=0;d.textContent='';const id=setInterval(()=>{i+=3;d.textContent=t.slice(0,i);if(i%12===0)S.key();if(i>=t.length)clearInterval(id)},14)}
+const BT=['IT WEB BIOS v2.1','Проверка памяти ... OK','Поиск устройств ... OK','Камеры ... НЕТ СИГНАЛА','s-07 ... ???','Загрузка ядра ...'];
+function boot(){const b=document.getElementById('boot'),t=document.getElementById('bt');if(b.dataset.s)return;b.dataset.s=1;au();startDrone();document.getElementById('bhint').style.display='none';document.getElementById('bpb').style.display='block';anim(document.getElementById('bb'),BT.length*450);BT.forEach((x,i)=>setTimeout(()=>{t.textContent+=x+'\n';tone(200+i*80,.06,'square',.03)},i*450));setTimeout(()=>{b.style.display='none';S.ok()},BT.length*450+500)}
+document.getElementById('boot').onclick=boot;
+document.getElementById('mu').onclick=function(){AM.m=!AM.m;if(DG)DG.gain.value=AM.m?0:.035;this.textContent=AM.m?'🔇':'🔊'};
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('.ic'))S.open();else if(t.closest('button')&&t.id!=='mu')S.click()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key.length===1)S.key()});
+['msg','gm','vm','kpm','lpm'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(el.textContent)S.err()}).observe(el,{childList:true,characterData:true,subtree:true})});
+setInterval(()=>{const ob=document.getElementById('ob');if(ob&&ob.style.display==='block'){tone(55,.16,'sine',.14,35);setTimeout(()=>tone(55,.16,'sine',.1,35),220)}},1300);
+(function gl(){setTimeout(()=>{const v=[...document.querySelectorAll('#login,#desk,#kr,.sys,#ob')].find(x=>x.offsetParent!==null);if(v){v.classList.add('glt');tone(90,.15,'sawtooth',.03,300);setTimeout(()=>v.classList.remove('glt'),220)}gl()},7000+Math.random()*9000)})();
+function secCheck(cb){
+  const o=document.getElementById('sec'),c=document.getElementById('sc');if(o.style.display==='flex')return;o.style.display='flex';
+  c.innerHTML=`<div style='font-weight:bold;letter-spacing:.1em'>ПРОВЕРКА БЕЗОПАСНОСТИ</div><div class='rb' id='rb'><span id='rbx'>☐</span> Я не робот</div><div id='rm' style='color:var(--dim);margin-top:10px'>Обнаружено подозрительное соединение.</div><div id='sg' style='display:none'></div><button class='btn' id='sv' style='display:none'>ПОДТВЕРДИТЬ</button>`;
+  const sel=new Set(),cs=new Set(),rm=document.getElementById('rm'),sg=document.getElementById('sg'),sv=document.getElementById('sv');
+  function mk(){sg.innerHTML='';sel.clear();cs.clear();while(cs.size<3)cs.add(Math.floor(Math.random()*9));const D=['💻','🔒','📁','💾','🖨️','☎️'];for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tl';b.textContent=cs.has(i)?'📹':D[Math.floor(Math.random()*D.length)];b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on')};sg.appendChild(b)}}
+  document.getElementById('rb').onclick=function(){if(this.dataset.d)return;this.dataset.d=1;document.getElementById('rbx').textContent='⏳';rm.textContent='Анализ поведения...';setTimeout(()=>{document.getElementById('rbx').textContent='⚠';rm.textContent='Подозрительно. Выберите все квадраты с камерами.';sg.style.display='grid';sv.style.display='inline-block';mk();S.err()},1500)};
+  sv.onclick=()=>{if(sel.size===cs.size&&[...sel].every(i=>cs.has(i))){rm.textContent='ПРОВЕРКА ПРОЙДЕНА';rm.style.color='var(--fg)';S.ok();setTimeout(()=>{o.style.display='none';cb()},900)}else{rm.textContent='БОТ ОБНАРУЖЕН. Попробуйте снова.';rm.style.color='var(--err)';S.err();mk()}}
+}
 const HASH="654fef2290861b1d8ca4dfc94477df74e3dce2c2fadf198e96ddab9721076167";
 const FILES=[
 {n:"readme.txt",t:"Открыт",o:1,c:`Добро пожаловать в IT Web.
@@ -345,7 +390,7 @@ async function go(){
   const v=k.value.trim().toUpperCase();
   let ok=false;
   try{ok=(await sha(v))===HASH}catch(e){m.textContent="Нужен https-адрес для проверки.";return}
-  if(ok){document.getElementById("login").style.display="none";document.getElementById("desk").style.display="block";start()}
+  if(ok){document.getElementById("login").style.display="none";secCheck(()=>load('ПОДКЛЮЧЕНИЕ К WORKSTATION-07',()=>{document.getElementById("desk").style.display="block";start()},3000))}
   else{m.textContent="КЛЮЧ НЕВЕРЕН";k.classList.remove("shake");void k.offsetWidth;k.classList.add("shake")}
 }
 document.getElementById("b").onclick=go;
@@ -357,13 +402,13 @@ function start(){
     const b=document.createElement("button");
     b.className="f"+(f.o?"":" fz");
     b.innerHTML=`<span>${f.o?"📄":"🔒"} ${f.n}</span><small>${f.t}</small>`;
-    b.onclick=()=>{view.innerHTML="";const d=document.createElement("div");d.className="doc"+(f.o?"":" fz");d.textContent=f.c;view.appendChild(d)};
+    b.onclick=()=>{view.innerHTML="";const d=document.createElement("div");d.className="doc"+(f.o?"":" fz");view.appendChild(d);typeIn(d,f.c)};
     list.appendChild(b);
   });
   document.querySelectorAll(".ic").forEach(b=>b.onclick=()=>{document.querySelectorAll(".win").forEach(w=>w.style.display="none");document.getElementById(b.dataset.w).style.display="block"});
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest(".win").style.display="none");
   const VH="d0c5880c16b92f743d074abe7894d975670215a0df4d0daefcc2fe067b891759";
-  function fill(a,l,v){a.forEach(f=>{const b=document.createElement("button");b.className="f";b.innerHTML=`<span>📄 ${f.n}</span><small>${f.t||'Открыт'}</small>`;b.onclick=()=>{v.innerHTML="";const d=document.createElement("div");d.className="doc";d.textContent=f.c;v.appendChild(d)};l.appendChild(b)})}
+  function fill(a,l,v){a.forEach(f=>{const b=document.createElement("button");b.className="f";b.innerHTML=`<span>📄 ${f.n}</span><small>${f.t||'Открыт'}</small>`;b.onclick=()=>{v.innerHTML="";const d=document.createElement("div");d.className="doc";v.appendChild(d);typeIn(d,f.c)};l.appendChild(b)})}
   const VF=[
   {n:"кто_вошёл.txt",c:`РЕЗЕРВ · РАЗДЕЛ 0
 
@@ -460,7 +505,7 @@ function start(){
     else if(v)say('команда не найдена: '+c)});
   const bindNav=b=>b.onclick=()=>{const s=b.dataset.s;if(s=='ob'&&!(got.v&&got.p&&got.t))return;if(GT[s]&&!ok[s]){ask(s,()=>b.click());return}document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n===b));document.querySelectorAll('.win').forEach(w=>w.style.display='none');$('desk').style.display=b.dataset.s=='desk'?'block':'none';$('kr').style.display=b.dataset.s=='kr'?'block':'none';$('ob').style.display=b.dataset.s=='ob'?'block':'none';if(b.dataset.s=='ob')obStart();document.querySelectorAll('.sys').forEach(x=>x.style.display=x.id==b.dataset.s?'block':'none');window.scrollTo(0,0)};document.querySelectorAll('.nv').forEach(bindNav);
   const got={v:0,p:0,t:0},nvo=$('nvo');let last=0;
-  function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;background:#300;color:#ff6a6a;padding:12px;text-align:center;font-weight:bold';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+  function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;background:#300;color:#ff6a6a;padding:12px;text-align:center;font-weight:bold';document.body.appendChild(d);S.msg();setTimeout(()=>d.remove(),4500)}
   function chk(){const n=got.v+got.p+got.t;if(n===last)return;last=n;if(n<3){nvo.textContent='🔒 '+n+'/3';toast('Ключевая улика: '+n+'/3')}else{nvo.textContent='● ОБСКУРА';nvo.style.color='#ff4d4d';nvo.style.animation='fl 2s infinite';toast('ОБСКУРА: СОЕДИНЕНИЕ УСТАНОВЛЕНО')}}
   let obOn=0,mx=160,my=100;
   const ovc=$('ocv'),cx=ovc.getContext('2d');
@@ -485,7 +530,7 @@ function start(){
   const OC=$('ochat'),OI=$('oin');
   const osay=(t,me)=>{const d=document.createElement('div');d.textContent=(me?'> ':'')+t;if(!me)d.style.margin='6px 0';OC.appendChild(d);OC.scrollTop=OC.scrollHeight};
   let step=0,nm='';
-  function obStart(){if(obOn)return;obOn=1;osay('...');setTimeout(()=>osay('Ты долго шёл.'),1200);setTimeout(()=>osay('Как тебя зовут?'),2600)}
+  function obStart(){if(obOn)return;obOn=1;S.scare();shake();osay('...');setTimeout(()=>osay('Ты долго шёл.'),1200);setTimeout(()=>osay('Как тебя зовут?'),2600)}
   OI.addEventListener('keydown',e=>{
     if(e.key!=='Enter')return;const v=OI.value.trim();if(!v)return;OI.value='';osay(v,1);
     if(step==0){nm=v;step=1;const h=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});setTimeout(()=>osay(nm+'. У тебя там '+h+'. А у меня всегда 03:12.'),700);setTimeout(()=>osay('Спрашивай. Или слушай.'),2000);return}
@@ -500,13 +545,13 @@ function start(){
     setTimeout(()=>osay(r?r[1]:['Я слышу.','Продолжай.','Ты уже близко, '+nm+'.'][Math.floor(Math.random()*3)]),600);
     if(++step>=4&&!$('oend').dataset.s){$('oend').dataset.s=1;setTimeout(()=>{osay('Вопрос, '+nm+': отключить s-07 или оставить?');$('oend').style.display='block'},2000)}
   });
-  function ending(a){OI.disabled=true;$('oend').style.display='none';const t=a?['Отключаю...','Они не вернутся.','Но и ты уже не выйдешь, '+nm+'.','ПУТЬ 1 · ТИШИНА']:['Спасибо, '+nm+'.','Воронов и Ким просили передать: «мы дома».','Камеры включаются.','ПУТЬ 2 · ВПУСТИЛ'];t.forEach((x,i)=>setTimeout(()=>{osay(x);if(i==t.length-1){document.body.style.transition='filter 3s';document.body.style.filter=a?'brightness(.15)':'hue-rotate(120deg) saturate(2)'}},i*1800))}
+  function ending(a){OI.disabled=true;S.scare();shake();$('oend').style.display='none';const t=a?['Отключаю...','Они не вернутся.','Но и ты уже не выйдешь, '+nm+'.','ПУТЬ 1 · ТИШИНА']:['Спасибо, '+nm+'.','Воронов и Ким просили передать: «мы дома».','Камеры включаются.','ПУТЬ 2 · ВПУСТИЛ'];t.forEach((x,i)=>setTimeout(()=>{osay(x);if(i==t.length-1){document.body.style.transition='filter 3s';document.body.style.filter=a?'brightness(.15)':'hue-rotate(120deg) saturate(2)'}},i*1800))}
   $('oa').onclick=()=>ending(1);$('ob2').onclick=()=>ending(0);
   const GT={kr:['D.KRYLOV-PC','0467d75dd70f24d2c790c86f224f405ff8a2d112ced8b1943a89a6de1fb5d2c3'],ob:['ОБСКУРА','42456637a676c93d0567229cdd1cdeac0f7f399323d3ab812d66ac2f6e643fd3']},ok={};
   let gs=null,gcb=null;
   function ask(s,cb){gs=s;gcb=cb;$('gt').textContent='ДОСТУП: '+GT[s][0];$('gu').value='';$('gp').value='';$('gm').textContent='';$('gate').style.display='flex'}
   $('gc').onclick=()=>{$('gate').style.display='none'};
-  $('gb').onclick=async()=>{const h=await sha($('gu').value.trim().toLowerCase()+'|'+$('gp').value.trim().toLowerCase());if(h===GT[gs][1]){ok[gs]=1;$('gate').style.display='none';gcb();if(gs=='srv')contact()}else $('gm').textContent='ДОСТУП ЗАПРЕЩЁН. Попытка записана.'};
+  $('gb').onclick=async()=>{const h=await sha($('gu').value.trim().toLowerCase()+'|'+$('gp').value.trim().toLowerCase());if(h===GT[gs][1]){ok[gs]=1;$('gate').style.display='none';const g1=gs,g2=gcb;load('ПОДКЛЮЧЕНИЕ: '+GT[g1][0],()=>{g2();if(g1=='srv')contact()},1400)}else $('gm').textContent='ДОСТУП ЗАПРЕЩЁН. Попытка записана.'};
   GT.sed=['СЕДОВА-PC','5d00cd55da6754955de416ec0d5aa35fc729e76c5c30b2b131f3cbd178d1e3a8'];GT.orl=['ОРЛОВА-PC','45e5a2ba22f766d7cd344458e0b5db7f6b60be81c767320ac48884d997c48ab3'];GT.gro=['ГРОМОВ-ADMIN','4c8766a2e86c3049ca3b6fc06cb434aba2827332adf877b3d6b9601a0226794d'];
   function mkSys(k,name,bar,apps){
     const d=document.createElement('div');d.id=k;d.className='sys';d.style.cssText='display:none;min-height:100vh;padding:14px 14px 70px;position:relative';
@@ -570,7 +615,7 @@ function start(){
     if(Object.keys(ST).length<4){say('Она ещё держит. Не все команды введены.');kchat('Рано. Сначала четыре команды.',1);return}
     say('Завершение ОБСКУРА...','...','...');
     const T=['s-07: ОТКЛЮЧЁН. Индикатор погас.','ОБСКУРА: «нет... я хотела, чтобы кто-то выбрал...»','CAM 03: Воронов поднимает голову.','CAM 04: Ким улыбается и закрывает глаза.','Д. КРЫЛОВ: «Мы дома. Спасибо, '+(nm||'друг')+'.»','','ИСТИННАЯ КОНЦОВКА · РАССВЕТ','04:00. Впервые за ночь время идёт вперёд.'];
-    setTimeout(()=>{$('tr').style.display='block';T.forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent=t;if(i==6)d.style.cssText='font-size:1.3rem;font-weight:bold;margin-top:18px';$('trt').appendChild(d);if(i==T.length-1)$('trb').style.display='block'},i*2000))},1800)}
+    setTimeout(()=>{$('tr').style.display='block';chime();T.forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent=t;if(i==6)d.style.cssText='font-size:1.3rem;font-weight:bold;margin-top:18px';$('trt').appendChild(d);if(i==T.length-1)$('trb').style.display='block'},i*2000))},1800)}
   $('trb').onclick=()=>location.reload();
   $('nav').style.display='flex';
   const grid=document.getElementById("grid"),st=["ОФЛАЙН","НЕТ СИГНАЛА","ОШИБКА 0417","ОФЛАЙН"],cv=[];
