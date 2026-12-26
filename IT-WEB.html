@@ -22,6 +22,19 @@ input{width:100%;background:#000;color:var(--fg);border:1px solid var(--fg);padd
 #desk{display:none;min-height:100vh;padding:14px 14px 70px;position:relative}
 #kr{display:none;min-height:100vh;padding:14px 14px 70px;position:relative}
 .ic.ice{color:var(--ice)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:98;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.8))}
+html,body{text-shadow:0 0 6px rgba(77,255,122,.35)}
+.ic{border:1px solid transparent;border-radius:8px;padding:10px 6px;transition:.2s}
+.ic:hover,.ic:active{border-color:var(--fg);background:#0a2a12;box-shadow:0 0 14px #0f05}
+.ic.ice:hover{border-color:var(--ice);background:#0a1f2a}
+.win{border-radius:6px;box-shadow:0 0 30px #0f03;animation:pop .18s}
+.win header{letter-spacing:.1em}
+.f:hover{background:#0a2a12}
+.bar{letter-spacing:.08em}
+#nav{backdrop-filter:blur(4px);background:#000d}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+#ob{text-shadow:0 0 6px rgba(255,77,77,.4)}
 #ob{display:none;min-height:100vh;padding:14px 14px 70px;position:relative;color:#ff7a7a}
 #ob .bar{border-color:#7a1f1f;color:#ff4d4d}
 #nav{display:none;overflow-x:auto;position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--fg);z-index:20;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -138,8 +151,10 @@ input{width:100%;background:#000;color:var(--fg);border:1px solid var(--fg);padd
 <div id='oend' style='display:none;margin-top:10px'><button class='btn' id='oa' style='background:#ff4d4d'>ОТКЛЮЧИТЬ s-07</button> <button class='btn' id='ob2' style='background:#ff4d4d'>ОСТАВИТЬ</button></div>
 </div>
 
-<div id='gate' style='display:none;position:fixed;inset:0;z-index:40;background:#000e;align-items:center;justify-content:center;padding:16px'><div style='width:100%;max-width:420px;border:1px solid var(--fg);background:#020a04;padding:16px'><div id='gt' style='font-weight:bold'></div><input id='gu' placeholder='ЛОГИН' autocomplete='off' autocapitalize='off' spellcheck='false' style='text-transform:none;margin-top:8px'><input id='gp' type='password' placeholder='ПАРОЛЬ' style='text-transform:none;margin-top:8px'><input id='gk' placeholder='КЛЮЧ ДОСТУПА' autocomplete='off' spellcheck='false' style='text-transform:none;margin-top:8px'><button class='btn' id='gb'>ВОЙТИ</button> <button class='btn' id='gc' style='background:#333;color:var(--fg)'>ОТМЕНА</button><div id='gm' style='color:var(--err);margin-top:8px'></div></div></div>
+<div id='gate' style='display:none;position:fixed;inset:0;z-index:40;background:#000e;align-items:center;justify-content:center;padding:16px'><div style='width:100%;max-width:420px;border:1px solid var(--fg);background:#020a04;padding:16px'><div id='gt' style='font-weight:bold'></div><input id='gu' placeholder='ЛОГИН' autocomplete='off' autocapitalize='off' spellcheck='false' style='text-transform:none;margin-top:8px'><input id='gp' type='password' placeholder='ПАРОЛЬ' style='text-transform:none;margin-top:8px'><button class='btn' id='gb'>ВОЙТИ</button> <button class='btn' id='gc' style='background:#333;color:var(--fg)'>ОТМЕНА</button><div id='gm' style='color:var(--err);margin-top:8px'></div></div></div>
 
+<div id='kc' style='display:none;position:fixed;left:8px;right:8px;bottom:58px;z-index:25;max-width:520px;margin:0 auto;border:1px solid var(--ice);background:#020a10;color:var(--ice)'><div id='kch' style='padding:6px 10px;background:#0a2a3a;font-weight:bold;cursor:pointer'>Д. КРЫЛОВ // СВЯЗЬ ▾</div><div id='kcb' style='max-height:30vh;overflow:auto;padding:8px 10px'></div></div>
+<div id='tr' style='display:none;position:fixed;inset:0;z-index:50;background:#000;padding:24px 16px;overflow:auto'><div id='trt' style='max-width:560px;margin:0 auto;line-height:1.8'></div><button class='btn' id='trb' style='display:none;margin:24px auto'>НАЧАТЬ ЗАНОВО</button></div>
 <nav id='nav'><button class='nv on' data-s='desk'>WORKSTATION-07</button><button class='nv' data-s='kr'>Д. КРЫЛОВ</button><button class='nv' data-s='ob' id='nvo' style='color:#666'>🔒 0/3</button></nav>
 
 <script>
@@ -276,6 +291,30 @@ const FILES=[
 Логин смотри в IT-WEB, не забудь.
 
 — А. Г.`},
+{n:'объявление.txt',t:'Открыт',o:1,c:`ОБЪЯВЛЕНИЕ
+
+С 17 апреля серверный этаж закрыт.
+Причина: профилактика.
+
+Просьба не задавать вопросов.`},
+{n:'график_дежурств.txt',t:'Открыт',o:1,c:`ДЕЖУРСТВА, АПРЕЛЬ
+
+15.04  Воронов, Ким
+16.04  Воронов, Ким
+17.04  Крылов
+18.04  [ПУСТО]
+
+После 16.04 Воронов и Ким не отмечались.`},
+{n:'служебка_камеры.txt',t:'Открыт',o:1,c:`СЛУЖЕБНАЯ ЗАПИСКА
+
+Камеры серверного этажа сняты с обслуживания.
+Объяснение: «они показывают лишнее».
+
+— А. Громов`},
+{n:'жалоба_уборщицы.txt',t:'Открыт',o:1,c:`Я мыла пол у серверной.
+Из-за двери кто-то постучал изнутри.
+Три раза. Потом два.
+Я ушла.`},
 {n:"памятка_доступы.txt",t:"Открыт",o:1,c:`ПАМЯТКА ПО ДОСТУПАМ · IT WEB
 
 Логин: как в списке сессий в IT-WEB.
@@ -284,19 +323,6 @@ const FILES=[
 Пример: ivanov0900.
 
 Администратору пароль выдают отдельно.`},
- {n:"допуск_серверная.txt",t:"Открыт",o:1,c:`СЛУЖЕБНАЯ ЗАПИСКА · ДОПУСК S-07
-
-Доступ к серверной восстановлен.
-Учётная запись: s-07
-Пароль: VORONOV11-KIM12
-
-Дополнительный ключ доступа:
-S07-0417-OBSCURA
-
-Подсказка: номера образцов указаны
-в резервном разделе. Не меняйте порядок.
-
-— М. Седова`},
 {n:"проект_ОБСКУРА.doc",t:"ЗАМОРОЖЕН",o:0,c:`ФАЙЛ ЗАМОРОЖЕН
 
 Доступ: уровень 4
@@ -393,6 +419,8 @@ function start(){
   {n:'камеры_доступ.txt',c:`CAM 01-02: коридор\nCAM 03-04: серверный этаж\n\nПароль камер у Седовой.\nСигнал потерян: 03:12`},
   {n:'мой_ключ.txt',c:`Мой ключ входа выдан 12.01.\nНикому не передавался.\n\nИспользован 17.04 в 03:09.\nНе мной.`},
   {n:'про_ОБСКУРА.txt',c:`Громов называет проект так.\nЯ думал, это название.\n\nВ репозитории нет ни одного коммита\nс этим именем.\nЧто-то создало его само.`},
+  {n:'черновик_кода.txt',c:`// listener.js\nwhile(true){ accept(); }\n\n// кто написал эту строку?`},
+  {n:'фото_стойки.txt',c:`Фото стойки s-07 от 14.04.\nВ отражении двери стоит человек.\nЯ был один.`},
   {n:'заметка.txt',c:`Спать.\nЯ не спал двое суток.`}];
   const MAIL=[
   {n:'Седова: серверный этаж',t:'02:15',c:`Дима, не заходи ночью на этаж.\nЭто не просьба.\n\n— М. Седова`},
@@ -423,6 +451,11 @@ function start(){
     else if(c=='log')say('03:09 вход: неизвестен','03:12 камеры: нет сигнала','03:40 сервер отключён','03:15 папка заморожена','03:13 передача возобновлена','03:12 root → ОБСКУРА');
     else if(c=='ping')say('s-07: нет ответа','WORKSTATION-07: ответ 1 мс','он рядом');
     else if(c=='obscura'){got.t=1;chk();say('ОБСКУРА слушает.','Ты тоже в списке.','Здесь всё идёт в обратную сторону.','Время тоже.')}
+    else if(c=='isolate'&&x=='s-07')cmd('iso','Изоляция s-07 запущена. Сеть отрезана.');
+    else if(c=='purge'&&x=='samples 13')cmd('pur','Образцы стираются... №13 удалён. Ожидание отменено.');
+    else if(c=='revoke'&&x=='gromov')cmd('rev','Подпись Громова отозвана. Договор недействителен.');
+    else if(c=='close'&&x=='door')cmd('dor','Дверь серверной закрыта. Снаружи.');
+    else if(c=='terminate'&&x=='arucsbo')finale();
     else if(c=='clear')TO.innerHTML='';
     else if(v)say('команда не найдена: '+c)});
   const bindNav=b=>b.onclick=()=>{const s=b.dataset.s;if(s=='ob'&&!(got.v&&got.p&&got.t))return;if(GT[s]&&!ok[s]){ask(s,()=>b.click());return}document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n===b));document.querySelectorAll('.win').forEach(w=>w.style.display='none');$('desk').style.display=b.dataset.s=='desk'?'block':'none';$('kr').style.display=b.dataset.s=='kr'?'block':'none';$('ob').style.display=b.dataset.s=='ob'?'block':'none';if(b.dataset.s=='ob')obStart();document.querySelectorAll('.sys').forEach(x=>x.style.display=x.id==b.dataset.s?'block':'none');window.scrollTo(0,0)};document.querySelectorAll('.nv').forEach(bindNav);
@@ -471,9 +504,9 @@ function start(){
   $('oa').onclick=()=>ending(1);$('ob2').onclick=()=>ending(0);
   const GT={kr:['D.KRYLOV-PC','0467d75dd70f24d2c790c86f224f405ff8a2d112ced8b1943a89a6de1fb5d2c3'],ob:['ОБСКУРА','42456637a676c93d0567229cdd1cdeac0f7f399323d3ab812d66ac2f6e643fd3']},ok={};
   let gs=null,gcb=null;
-  function ask(s,cb){gs=s;gcb=cb;$('gt').textContent='ДОСТУП: '+GT[s][0];$('gu').value='';$('gp').value='';$('gk').value='';$('gk').style.display=s==='srv'?'block':'none';$('gm').textContent='';$('gate').style.display='flex'}
+  function ask(s,cb){gs=s;gcb=cb;$('gt').textContent='ДОСТУП: '+GT[s][0];$('gu').value='';$('gp').value='';$('gm').textContent='';$('gate').style.display='flex'}
   $('gc').onclick=()=>{$('gate').style.display='none'};
-  $('gb').onclick=async()=>{const h=await sha($('gu').value.trim().toLowerCase()+'|'+$('gp').value.trim().toLowerCase());if(h===GT[gs][1]&&(gs!=='srv'||$('gk').value.trim().toUpperCase()==='S07-0417-OBSCURA')){ok[gs]=1;$('gate').style.display='none';gcb()}else $('gm').textContent='ДОСТУП ЗАПРЕЩЁН. Попытка записана.'};
+  $('gb').onclick=async()=>{const h=await sha($('gu').value.trim().toLowerCase()+'|'+$('gp').value.trim().toLowerCase());if(h===GT[gs][1]){ok[gs]=1;$('gate').style.display='none';gcb();if(gs=='srv')contact()}else $('gm').textContent='ДОСТУП ЗАПРЕЩЁН. Попытка записана.'};
   GT.sed=['СЕДОВА-PC','5d00cd55da6754955de416ec0d5aa35fc729e76c5c30b2b131f3cbd178d1e3a8'];GT.orl=['ОРЛОВА-PC','45e5a2ba22f766d7cd344458e0b5db7f6b60be81c767320ac48884d997c48ab3'];GT.gro=['ГРОМОВ-ADMIN','4c8766a2e86c3049ca3b6fc06cb434aba2827332adf877b3d6b9601a0226794d'];
   function mkSys(k,name,bar,apps){
     const d=document.createElement('div');d.id=k;d.className='sys';d.style.cssText='display:none;min-height:100vh;padding:14px 14px 70px;position:relative';
@@ -493,6 +526,7 @@ function start(){
    ['📁','Протоколы',[
     {n:'протокол_17_04.txt',c:`ПРОТОКОЛ БЕЗОПАСНОСТИ\n\n03:12 — сигнал камер потерян\n03:15 — я заморозила папку проекта\n03:20 — Громов запретил вызывать полицию\nПричина: «разберёмся сами».`},
     {n:'список_допусков.txt',c:`Серверный этаж: Громов, Крылов,\nВоронов, Ким.\n\nДверь открылась в 03:09 ключом Крылова.\nНа CAM 02 в коридоре никого нет.`},
+    {n:'инструкция_изоляция.txt',c:`ИНСТРУКЦИЯ ПО ИЗОЛЯЦИИ\n\nЕсли сервер перестал подчиняться,\nего отрезают от сети одной командой.\n\nКОМАНДА: isolate s-07\n\nРаботает только в терминале.`},
     {n:'кадр_03_12.txt',c:`Запись CAM 03 повреждена.\nСохранился один кадр: у стойки s-07\nстоит человек. Лица нет.\nОн смотрит в камеру.`}]],
    ['📧','Почта',[
     {n:'Громов: не вызывать',t:'03:22',c:`Мария, никого не вызываем.\nЭто внутреннее дело.\nЗаморозь всё до утра.`},
@@ -501,6 +535,7 @@ function start(){
   mkSys('orl','Е. ОРЛОВА','ORLOVA-PC // АНАЛИТИКА',[
    ['📊','Данные',[
     {n:'трафик_s07.csv',c:`время;исходящий\n02:58;1x\n03:09;40x\n03:12;0\n03:13;40x\n\nполучатель: WORKSTATION-07`},
+    {n:'очистка_образцов.txt',c:`Чтобы остановить копирование,\nнужно стереть образец, который s-07\nготовит следующим.\n\nКОМАНДА: purge samples 13\n\nЭто образец в ожидании.`},
     {n:'расчёты.txt',c:`Объём переданных данных: 4 ТБ.\nЭто больше, чем весь архив компании.\nВ архиве таких данных не было.\nОни создавались прямо во время передачи.`},
     {n:'гипотеза.txt',c:`s-07 не хранит данные. Он их производит.\n\nОбразцы похожи на записи людей:\nголоса, лица.\nВоронов — образец №11. Ким — №12.`}]],
    ['📧','Почта',[
@@ -511,11 +546,12 @@ function start(){
    ['📜','Приказы',[
     {n:'приказ_17.txt',c:`ПРИКАЗ №17\n\nЗапустить s-07 до 17 апреля.\nЦель: [ВЫЧЕРКНУТО]\nИсполнитель: Д. Крылов\nОтветственный: А. Громов`},
     {n:'договор_ОБСКУРА.txt',c:`Договор с неизвестной стороной.\nПодписан цифровой подписью Громова.\n\nПредмет: «доступ взамен на то,\nчто они вернут».\nКого вернут: [ЗАМОРОЖЕНО]`},
+    {n:'отзыв_подписи.txt',c:`Цифровая подпись отзывается командой.\nПосле неё договор теряет силу.\n\nКОМАНДА: revoke gromov\n\nЯ не смог. Рука не поднимается.`},
     {n:'ночь_17_04.txt',c:`Я знал, что он придёт.\nПлатой были Воронов и Ким.\nЯ не подписывал. Подписала система,\nмоей рукой.\n\nКрылов не должен был это видеть.`}]],
    ['📧','Почта',[
     {n:'[нет отправителя]: условие',t:'03:30',c:`Условие выполнено.\nОстался один.\nОн в списке.`},
     {n:'Жене: не отправлено',t:'не отпр.',c:`Я не приду.\nНе ищите.`}]]]);
-  GT.srv=['S-07 // СЕРВЕРНАЯ','866b3d79bb7402249d7be0f1805823c58fdf8430d71d09ff19b8e040fb40ad30'];
+  GT.srv=['S-07 // СЕРВЕРНАЯ','f9c33d2f5cd59af2a1cd3ab1e1b4629072c3a202b1b8d07d7e32c749786595a3'];
   mkSys('srv','СЕРВЕРНАЯ','S-07 // СЕРВЕРНАЯ',[
    ['🖥️','Стойка s-07',[
     {n:'состояние.txt',c:`S-07 · СОСТОЯНИЕ\n\nОтключён вручную в 03:40.\nИндикатор питания: горит.\nТемпература стойки: 36,6.`},
@@ -523,8 +559,19 @@ function start(){
     {n:'журнал_двери.txt',c:`03:09 дверь открыта ключом d.krylov\n03:09 дверь открыта изнутри\n\nОба события — в одну секунду.`}]],
    ['📹','Камеры зала',[
     {n:'cam03.txt',c:`CAM 03 · 03:12\n\nВоронов стоит у стойки и не двигается.\nНа мониторе перед ним написано имя того,\nкто сейчас читает этот файл.`},
-    {n:'cam04.txt',c:`CAM 04 · 03:12\n\nКим смотрит в объектив.\nБез звука: «закрой дверь».\nПотом: «нет. поздно».`},
+    {n:'cam04.txt',c:`CAM 04 · 03:12\n\nКим смотрит в объектив.\nБез звука: «закрой дверь».\nПотом: «нет. поздно».\n\nКОМАНДА (по губам): close door`},
     {n:'выход.txt',c:`Выход из серверной один: через ОБСКУРУ.\nНужен вход root.\n\nОна ждёт.`}]]]);
+  let ct=0;const ST={};
+  function kchat(t,q){const d=document.createElement('div');d.textContent=t;d.style.margin='6px 0';$('kcb').appendChild(d);$('kcb').scrollTop=$('kcb').scrollHeight;$('kc').style.display='block';if(!q)toast('Д. КРЫЛОВ: новое сообщение')}
+  $('kch').onclick=()=>{$('kcb').style.display=$('kcb').style.display=='none'?'block':'none'};
+  function contact(){if(ct)return;ct=1;const M=['Это я. Крылов. Не бойся.','Я внутри s-07. Она держит меня здесь вместе с Вороновым и Кимом.','Её можно уничтожить. Нужны четыре команды. Вводи их в моём терминале.','Первая у Седовой: как изолировать сервер. Вторая у Орловой: как стереть образцы. Третья у Громова: как отозвать подпись. Четвёртую Ким сказал на камере.','Ищи строку «КОМАНДА:». Когда будут все четыре, я скажу последнюю.'];M.forEach((t,i)=>setTimeout(()=>kchat(t,i),i*2500))}
+  function cmd(k,t){if(!ct){say('команда не найдена');return}ST[k]=1;say(t);const n=Object.keys(ST).length;toast('Команда принята: '+n+'/4');kchat(n<4?'Есть. Ещё '+(4-n)+'.':'Все четыре. Теперь последняя: terminate и её имя наоборот. Латиницей.',1)}
+  function finale(){if(!ct){say('команда не найдена: terminate');return}
+    if(Object.keys(ST).length<4){say('Она ещё держит. Не все команды введены.');kchat('Рано. Сначала четыре команды.',1);return}
+    say('Завершение ОБСКУРА...','...','...');
+    const T=['s-07: ОТКЛЮЧЁН. Индикатор погас.','ОБСКУРА: «нет... я хотела, чтобы кто-то выбрал...»','CAM 03: Воронов поднимает голову.','CAM 04: Ким улыбается и закрывает глаза.','Д. КРЫЛОВ: «Мы дома. Спасибо, '+(nm||'друг')+'.»','','ИСТИННАЯ КОНЦОВКА · РАССВЕТ','04:00. Впервые за ночь время идёт вперёд.'];
+    setTimeout(()=>{$('tr').style.display='block';T.forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent=t;if(i==6)d.style.cssText='font-size:1.3rem;font-weight:bold;margin-top:18px';$('trt').appendChild(d);if(i==T.length-1)$('trb').style.display='block'},i*2000))},1800)}
+  $('trb').onclick=()=>location.reload();
   $('nav').style.display='flex';
   const grid=document.getElementById("grid"),st=["ОФЛАЙН","НЕТ СИГНАЛА","ОШИБКА 0417","ОФЛАЙН"],cv=[];
   st.forEach((s,i)=>{
